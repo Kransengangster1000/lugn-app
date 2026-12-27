@@ -1,0 +1,19 @@
+{
+  "name": "Lugn – Energi & Intryck",
+  "short_name": "Lugn",
+  "description": "Spåra sömn, intryck, aktiviteter och trötthet efter TBE – helt privat på din mobil.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e7f3eb",
+  "theme_color": "#e7f3eb",
+  "lang": "sv",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

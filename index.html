@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="sv" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#e7f3eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lugn" />
+  <meta name="description" content="Spåra sömn, intryck, aktiviteter och trötthet efter TBE – helt privat på din mobil." />
+  <title>Lugn – Energi &amp; Intryck</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <div class="brand-mark" aria-hidden="true">🌿</div>
+        <div>
+          <h1 class="app-title" id="header-title">Idag</h1>
+          <p class="app-subtitle" id="header-date"></p>
+        </div>
+      </div>
+      <div class="top-bar-actions">
+        <button class="icon-btn" id="theme-toggle" aria-label="Byt färgtema" title="Byt ljust/mörkt läge">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+
+      <!-- TAB 1: IDAG -->
+      <section class="view active" id="view-today" aria-label="Idag">
+        <!-- Date navigator -->
+        <div class="date-nav">
+          <button class="date-nav-btn" id="prev-day-btn" aria-label="Föregående dag">‹</button>
+          <button class="date-nav-label" id="today-jump-btn">Idag</button>
+          <button class="date-nav-btn" id="next-day-btn" aria-label="Nästa dag">›</button>
+        </div>
+
+        <!-- Daily summary cards -->
+        <div class="summary-grid">
+          <div class="stat-card" id="card-energy">
+            <span class="stat-label">Energi idag</span>
+            <div class="stat-value-row">
+              <span class="stat-value" id="today-energy-val">–</span>
+              <span class="stat-unit">/ 5</span>
+            </div>
+            <span class="stat-sub" id="today-energy-sub">Ej loggad än</span>
+          </div>
+
+          <div class="stat-card" id="card-load">
+            <span class="stat-label">Intrycksbelastning</span>
+            <div class="stat-value-row">
+              <span class="stat-value" id="today-load-val">0</span>
+              <span class="stat-unit" id="today-load-badge">Lugn</span>
+            </div>
+            <div class="load-bar-track" aria-hidden="true">
+              <div class="load-bar-fill" id="today-load-bar"></div>
+            </div>
+          </div>
+
+          <div class="stat-card stat-card-wide" id="card-sleep">
+            <div class="sleep-row">
+              <div>
+                <span class="stat-label">Sömn i natt</span>
+                <div class="stat-value-row">
+                  <span class="stat-value" id="today-sleep-val">–</span>
+                  <span class="stat-sub-inline" id="today-sleep-sub">Tryck för att logga</span>
+                </div>
+              </div>
+              <button class="pill-btn" id="quick-sleep-btn">+ Sömn</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="section-block">
+          <h2 class="section-heading">Snabbregistrera</h2>
+          <div class="quick-actions">
+            <button class="action-card action-dip" id="btn-quick-dip">
+              <span class="action-icon">⚡</span>
+              <span class="action-text">
+                <strong>Trötthetsdipp nu</strong>
+                <small>Logga trötthet &amp; symtom</small>
+              </span>
+            </button>
+            <button class="action-card action-activity" id="btn-quick-activity">
+              <span class="action-icon">➕</span>
+              <span class="action-text">
+                <strong>Aktivitet / Intryck</strong>
+                <small>Gym, socialt, affär, vila…</small>
+              </span>
+            </button>
+            <button class="action-card action-energy" id="btn-quick-energy">
+              <span class="action-icon">🔋</span>
+              <span class="action-text">
+                <strong>Dagsform</strong>
+                <small>Morgon, dag eller kväll</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Yesterday carry-over hint -->
+        <div class="hint-banner hidden" id="yesterday-hint"></div>
+
+        <!-- Today's timeline -->
+        <div class="section-block">
+          <div class="section-header-row">
+            <h2 class="section-heading">Dagens logg</h2>
+            <span class="count-pill" id="today-count">0</span>
+          </div>
+          <div class="timeline-list" id="today-timeline"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LOGGA -->
+      <section class="view" id="view-log" aria-label="Logga">
+        <div class="segmented-control" role="tablist">
+          <button class="seg-btn active" data-log-tab="activity" role="tab">Aktivitet</button>
+          <button class="seg-btn" data-log-tab="energy" role="tab">Energi / Dipp</button>
+          <button class="seg-btn" data-log-tab="sleep" role="tab">Sömn</button>
+        </div>
+
+        <!-- Log Activity Form -->
+        <form class="log-form" id="form-activity">
+          <div class="form-group">
+            <label class="form-label">Vad gjorde du?</label>
+            <div class="activity-grid" id="activity-type-grid"></div>
+          </div>
+
+          <div class="form-group" id="sensory-load-group">
+            <label class="form-label">Intrycksbelastning <span class="hint-inline">(ljud, folk, ljus, fokus)</span></label>
+            <div class="level-selector" id="sensory-selector">
+              <button type="button" class="level-btn" data-level="1">
+                <span class="level-dot dot-low"></span>
+                <span>Låg</span>
+              </button>
+              <button type="button" class="level-btn active" data-level="2">
+                <span class="level-dot dot-med"></span>
+                <span>Medel</span>
+              </button>
+              <button type="button" class="level-btn" data-level="3">
+                <span class="level-dot dot-high"></span>
+                <span>Hög</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group" id="physical-load-group">
+            <label class="form-label">Fysisk ansträngning</label>
+            <div class="level-selector" id="physical-selector">
+              <button type="button" class="level-btn active" data-level="1">Låg</button>
+              <button type="button" class="level-btn" data-level="2">Medel</button>
+              <button type="button" class="level-btn" data-level="3">Hög</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Hur länge?</label>
+            <div class="chip-row" id="duration-chips">
+              <button type="button" class="chip" data-min="15">15 min</button>
+              <button type="button" class="chip active" data-min="30">30 min</button>
+              <button type="button" class="chip" data-min="60">1 tim</button>
+              <button type="button" class="chip" data-min="120">2 tim</button>
+              <button type="button" class="chip" data-min="180">3+ tim</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="activity-note">Anteckning <span class="hint-inline">(valfritt)</span></label>
+            <input type="text" id="activity-note" class="text-input" placeholder="T.ex. mycket folk, hög musik, bra pass…" maxlength="120" />
+          </div>
+
+          <button type="submit" class="primary-btn">Spara aktivitet</button>
+        </form>
+
+        <!-- Log Energy / Fatigue Dip Form -->
+        <form class="log-form hidden" id="form-energy">
+          <div class="form-group">
+            <label class="form-label">Hur är din energi just nu?</label>
+            <div class="scale-5" id="energy-scale">
+              <button type="button" class="scale-btn" data-val="1"><strong>1</strong><span>Slut</span></button>
+              <button type="button" class="scale-btn" data-val="2"><strong>2</strong><span>Trött</span></button>
+              <button type="button" class="scale-btn active" data-val="3"><strong>3</strong><span>Okej</span></button>
+              <button type="button" class="scale-btn" data-val="4"><strong>4</strong><span>Pigg</span></button>
+              <button type="button" class="scale-btn" data-val="5"><strong>5</strong><span>Topp</span></button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Typ av incheckning</label>
+            <div class="chip-row" id="energy-period-chips">
+              <button type="button" class="chip active" data-period="now">Just nu</button>
+              <button type="button" class="chip" data-period="morning">Morgon</button>
+              <button type="button" class="chip" data-period="afternoon">Eftermiddag</button>
+              <button type="button" class="chip" data-period="evening">Kväll</button>
+              <button type="button" class="chip chip-warn" data-period="dip">⚡ Trötthetsdipp</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Symtom just nu <span class="hint-inline">(valfritt)</span></label>
+            <div class="chip-row wrap" id="symptom-chips"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="energy-note">Anteckning <span class="hint-inline">(valfritt)</span></label>
+            <input type="text" id="energy-note" class="text-input" placeholder="T.ex. slog till efter lunchen…" maxlength="120" />
+          </div>
+
+          <button type="submit" class="primary-btn">Spara energinivå</button>
+        </form>
+
+        <!-- Log Sleep Form -->
+        <form class="log-form hidden" id="form-sleep">
+          <div class="form-group">
+            <label class="form-label">Hur många timmar sov du?</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" id="sleep-minus" aria-label="Minska sömntid">−</button>
+              <div class="stepper-value"><span id="sleep-hours-display">7.5</span> <small>tim</small></div>
+              <button type="button" class="stepper-btn" id="sleep-plus" aria-label="Öka sömntid">+</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Sömnkvalitet</label>
+            <div class="scale-5" id="sleep-quality-scale">
+              <button type="button" class="scale-btn" data-val="1"><strong>1</strong><span>Dålig</span></button>
+              <button type="button" class="scale-btn" data-val="2"><strong>2</strong><span>Orolig</span></button>
+              <button type="button" class="scale-btn active" data-val="3"><strong>3</strong><span>Okej</span></button>
+              <button type="button" class="scale-btn" data-val="4"><strong>4</strong><span>Bra</span></button>
+              <button type="button" class="scale-btn" data-val="5"><strong>5</strong><span>Djup</span></button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Kände du dig utvilad när du vaknade?</label>
+            <div class="level-selector" id="rested-selector">
+              <button type="button" class="level-btn" data-rested="no">Nej</button>
+              <button type="button" class="level-btn active" data-rested="partly">Delvis</button>
+              <button type="button" class="level-btn" data-rested="yes">Ja</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="sleep-note">Anteckning <span class="hint-inline">(valfritt)</span></label>
+            <input type="text" id="sleep-note" class="text-input" placeholder="T.ex. vaknade kl 04, drömde mycket…" maxlength="120" />
+          </div>
+
+          <button type="submit" class="primary-btn">Spara sömn</button>
+        </form>
+      </section>
+
+      <!-- TAB 3: MÖNSTER -->
+      <section class="view" id="view-patterns" aria-label="Mönster">
+        <div class="range-bar">
+          <button class="range-btn active" data-days="14">14 dagar</button>
+          <button class="range-btn" data-days="30">30 dagar</button>
+          <button class="range-btn" data-days="60">60 dagar</button>
+        </div>
+
+        <!-- Key Insights -->
+        <div class="section-block">
+          <h2 class="section-heading">Upptäckta mönster</h2>
+          <div class="insights-list" id="insights-list"></div>
+        </div>
+
+        <!-- Chart: Energy vs Sensory Load -->
+        <div class="section-block">
+          <div class="section-header-row">
+            <h2 class="section-heading">Energi &amp; intryck över tid</h2>
+          </div>
+          <div class="chart-card">
+            <div class="chart-legend">
+              <span><i class="legend-dot legend-energy"></i>Energi (1–5)</span>
+              <span><i class="legend-dot legend-load"></i>Intrycksbelastning</span>
+            </div>
+            <div class="chart-container" id="trend-chart"></div>
+            <p class="chart-caption">Staplar visar intryck. Linjen visar din energi. Titta gärna på om en hög stapel följs av en dipp dagen efter.</p>
+          </div>
+        </div>
+
+        <!-- Trigger ranking -->
+        <div class="section-block">
+          <h2 class="section-heading">Aktiviteter före trötta dagar</h2>
+          <p class="section-desc">Visar vad du gjorde samma dag eller dagen före dagar då din energi var låg (≤ 2) eller du fick en trötthetsdipp.</p>
+          <div class="trigger-list" id="trigger-list"></div>
+        </div>
+
+        <!-- Calendar heatmap -->
+        <div class="section-block">
+          <h2 class="section-heading">Dagsöversikt</h2>
+          <div class="heatmap-grid" id="heatmap-grid"></div>
+          <div class="heatmap-legend">
+            <span>Låg energi</span>
+            <i class="hm-swatch hm-1"></i>
+            <i class="hm-swatch hm-2"></i>
+            <i class="hm-swatch hm-3"></i>
+            <i class="hm-swatch hm-4"></i>
+            <i class="hm-swatch hm-5"></i>
+            <span>Hög energi</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: HISTORIK & DATA -->
+      <section class="view" id="view-history" aria-label="Historik och data">
+        <div class="section-block">
+          <h2 class="section-heading">Din data – helt lokalt</h2>
+          <p class="section-desc">Allt sparas enbart på den här enheten. Ingen inloggning och ingen data skickas till någon server.</p>
+          <div class="data-actions">
+            <button class="secondary-btn" id="btn-export-report">📄 Skriv ut / Spara rapport (vård)</button>
+            <button class="secondary-btn" id="btn-export-csv">📊 Exportera CSV (Excel)</button>
+            <button class="secondary-btn" id="btn-export-json">💾 Ladda ner backup (JSON)</button>
+            <label class="secondary-btn file-btn">
+              📂 Återställ backup (JSON)
+              <input type="file" id="input-import-json" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h2 class="section-heading">Senaste dagarna</h2>
+          <div class="history-list" id="history-list"></div>
+        </div>
+
+        <div class="section-block">
+          <h2 class="section-heading">Testa &amp; hantera</h2>
+          <div class="data-actions">
+            <button class="secondary-btn" id="btn-load-demo">✨ Fyll i 14 dagars exempeldata</button>
+            <button class="danger-btn" id="btn-clear-all">🗑️ Rensa all data</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Huvudmeny">
+      <button class="nav-item active" data-tab="today">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Idag</span>
+      </button>
+      <button class="nav-item" data-tab="log">
+        <span class="nav-icon nav-icon-plus">＋</span>
+        <span class="nav-label">Logga</span>
+      </button>
+      <button class="nav-item" data-tab="patterns">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label">Mönster</span>
+      </button>
+      <button class="nav-item" data-tab="history">
+        <span class="nav-icon">🗂️</span>
+        <span class="nav-label">Historik</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (works both over HTTPS/PWA and locally via file://) -->
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/analytics.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
