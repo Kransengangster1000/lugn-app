@@ -8,7 +8,9 @@
   const ACTIVITY_TYPES = [
     { id: 'gym', label: 'Gym', emoji: '🏋️', defaultSensory: 2, defaultPhysical: 3, isRest: false },
     { id: 'social', label: 'Socialt', emoji: '👥', defaultSensory: 3, defaultPhysical: 1, isRest: false },
-    { id: 'screen', label: 'Skärm / Arbete', emoji: '💻', defaultSensory: 2, defaultPhysical: 1, isRest: false },
+    { id: 'work', label: 'Arbete', emoji: '💼', defaultSensory: 2, defaultPhysical: 1, isRest: false },
+    { id: 'screen', label: 'Skärm', emoji: '📱', defaultSensory: 2, defaultPhysical: 1, isRest: false },
+    { id: 'tv', label: 'TV', emoji: '📺', defaultSensory: 2, defaultPhysical: 1, isRest: false },
     { id: 'noisy', label: 'Bullrig miljö / Affär', emoji: '🛒', defaultSensory: 3, defaultPhysical: 2, isRest: false },
     { id: 'travel', label: 'Bilkörning / Resa', emoji: '🚗', defaultSensory: 2, defaultPhysical: 1, isRest: false },
     { id: 'walk', label: 'Promenad / Natur', emoji: '🌲', defaultSensory: 1, defaultPhysical: 2, isRest: false },
@@ -146,12 +148,12 @@
     const entries = [];
     const scenarios = [
       { sleep: 7.5, sq: 4, rested: 'yes', energy: [4, 4], acts: [{ t: 'walk', s: 1, p: 2, d: 30 }, { t: 'calm', s: 1, p: 1, d: 60 }] },
-      { sleep: 7.0, sq: 3, rested: 'partly', energy: [4, 3], acts: [{ t: 'screen', s: 2, p: 1, d: 120 }, { t: 'gym', s: 2, p: 3, d: 60 }] },
+      { sleep: 7.0, sq: 3, rested: 'partly', energy: [4, 3], acts: [{ t: 'work', s: 2, p: 1, d: 120 }, { t: 'gym', s: 2, p: 3, d: 60 }] },
       { sleep: 6.5, sq: 3, rested: 'partly', energy: [3, 2], dip: true, syms: ['Tung i kroppen', 'Hjärndimma'], acts: [{ t: 'noisy', s: 3, p: 2, d: 60 }, { t: 'social', s: 3, p: 1, d: 120 }] },
       { sleep: 6.0, sq: 2, rested: 'no', energy: [2, 2], dip: true, syms: ['Hjärndimma', 'Ljudkänslig'], acts: [{ t: 'rest', s: 0, p: 0, d: 60 }, { t: 'calm', s: 1, p: 1, d: 30 }] },
       { sleep: 8.0, sq: 4, rested: 'yes', energy: [3, 4], acts: [{ t: 'walk', s: 1, p: 2, d: 30 }, { t: 'rest', s: 0, p: 0, d: 30 }] },
       { sleep: 7.5, sq: 4, rested: 'yes', energy: [4, 4], acts: [{ t: 'gym', s: 1, p: 3, d: 60, note: 'Lugn tid på gymmet' }, { t: 'calm', s: 1, p: 1, d: 60 }] },
-      { sleep: 7.5, sq: 4, rested: 'yes', energy: [4, 3], acts: [{ t: 'screen', s: 2, p: 1, d: 120 }, { t: 'travel', s: 2, p: 1, d: 60 }] },
+      { sleep: 7.5, sq: 4, rested: 'yes', energy: [4, 3], acts: [{ t: 'tv', s: 2, p: 1, d: 120 }, { t: 'travel', s: 2, p: 1, d: 60 }] },
       { sleep: 6.5, sq: 3, rested: 'partly', energy: [3, 3], acts: [{ t: 'social', s: 3, p: 1, d: 120, note: 'Middag med vänner' }, { t: 'noisy', s: 3, p: 1, d: 30 }] },
       { sleep: 6.0, sq: 2, rested: 'no', energy: [2, 1], dip: true, syms: ['Hjärndimma', 'Ljudkänslig', 'Behöver ligga ner'], acts: [{ t: 'rest', s: 0, p: 0, d: 60 }] },
       { sleep: 8.5, sq: 4, rested: 'partly', energy: [3, 3], acts: [{ t: 'walk', s: 1, p: 2, d: 30 }, { t: 'rest', s: 0, p: 0, d: 30 }] },

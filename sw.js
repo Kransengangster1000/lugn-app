@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lugn-tbe-v2';
+const CACHE_NAME = 'lugn-tbe-v3';
 const ASSETS = [
   './',
   './index.html',
